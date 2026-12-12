@@ -1,10 +1,16 @@
 {
   "name": "miku",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A text-only Telegram AI companion powered by Gemini.",
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/main.js"
   },
   "keywords": [],
   "type": "module",
