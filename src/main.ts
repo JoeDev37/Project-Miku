@@ -21,7 +21,7 @@ function getChatSession(chatId: number): Chat {
   let chat = chatSessions.get(chatId);
   if (!chat) {
     chat = ai.chats.create({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       config: {
         systemInstruction:
           "You are a helpful, friendly Telegram assistant. Keep responses concise.",
