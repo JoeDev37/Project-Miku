@@ -53,6 +53,10 @@ export class MikuStorage {
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
       CREATE INDEX IF NOT EXISTS memories_owner ON memories(owner_id, id DESC);
+      CREATE TABLE IF NOT EXISTS creator_question_counts (
+        owner_id INTEGER PRIMARY KEY,
+        question_count INTEGER NOT NULL DEFAULT 0
+      );
     `);
   }
 
@@ -154,6 +158,15 @@ export class MikuStorage {
 
   forgetMemory(ownerId: number, id: number): boolean {
     return this.db.prepare("DELETE FROM memories WHERE owner_id = ? AND id = ?").run(ownerId, id).changes > 0;
+  }
+
+  recordCreatorQuestion(ownerId: number): number {
+    const row = this.db.prepare(`
+      INSERT INTO creator_question_counts(owner_id, question_count) VALUES (?, 1)
+      ON CONFLICT(owner_id) DO UPDATE SET question_count = question_count + 1
+      RETURNING question_count
+    `).get(ownerId) as { question_count: number };
+    return row.question_count;
   }
 
   close(): void {
