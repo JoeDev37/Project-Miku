@@ -10,6 +10,7 @@ Miku is a text-only Telegram AI companion powered by the Gemini API. It uses gra
 - Long-term memories are opt-in. Add them with `/remember`, review them with `/memories`, and remove them with `/forget`.
 - Per-conversation personalities: `warm`, `playful`, `thoughtful`, `concise`, or a custom instruction.
 - Creator questions receive Joe’s exact first-time introduction, then varied follow-up wording with his Telegram username.
+- If Telegram delivers messages after Miku restarts, she sends one brief apology per user and then handles the queued messages.
 - Text-only Gemini requests and Telegram replies.
 
 ## Requirements

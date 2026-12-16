@@ -16,6 +16,8 @@ if (!TELEGRAM_TOKEN || !GEMINI_API_KEY) {
 const bot = new Bot(TELEGRAM_TOKEN);
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 const storage = new MikuStorage(resolve(DATABASE_PATH));
+const processStartedAt = Date.now();
+const downtimeNoticesSent = new Set<number>();
 
 const personalities: Record<string, string> = {
   warm: "You are Miku, a warm, kind, and thoughtful AI companion. Be supportive and natural.",
@@ -112,6 +114,22 @@ function safeErrorMessage(error: unknown): string {
     .replace(/AIza[A-Za-z0-9_-]{20,}/g, "[redacted API key]")
     .slice(0, 400);
 }
+
+bot.use(async (ctx, next) => {
+  const message = ctx.message;
+  const sender = ctx.from;
+  const arrivedBeforeStartup = message && message.date * 1000 < processStartedAt;
+  if (
+    ctx.chat?.type === "private" &&
+    sender &&
+    arrivedBeforeStartup &&
+    !downtimeNoticesSent.has(sender.id)
+  ) {
+    await ctx.reply("Sorry for the delay, my server was offline. I’m back now.");
+    downtimeNoticesSent.add(sender.id);
+  }
+  await next();
+});
 
 bot.command("start", async (ctx) => {
   if (!(await requirePrivate(ctx))) return;
